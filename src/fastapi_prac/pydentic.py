@@ -48,18 +48,10 @@ student_dict={
 student=Student(**student_dict)
 print(student)
 
-
+#SERIALIZATION
 serialization= student.model_dump()#convert pydentic obj into simple python dictionary
 print("pyd obj->pyt dict")
 print(serialization)
 serialization= student.model_dump_json()#convert pydentic obj into JSON
-print("pyd obj->JSON")
-print(serialization)
-
-#include and Exclude
-serialization= student.model_dump(include={"name","cgpa"})#convert pydentic obj into simple python dictionary
-print("pyd obj->pyt dict")
-print(serialization)
-serialization= student.model_dump_json(exclude={"hostel","contact","emergency"})#convert pydentic obj into JSON
 print("pyd obj->JSON")
 print(serialization)
