@@ -1,6 +1,6 @@
 from operator import gt, lt
 from typing import Dict, Optional,Literal
-from pydantic import BaseModel,Field,EmailStr,field_validator
+from pydantic import BaseModel,Field,EmailStr,field_validator, model_validator
 import random
 from enum import Enum
 
@@ -31,8 +31,42 @@ class Student(BaseModel):
 
     registration_no:int= Field(gt=0,le=100,default_factory=Random)#Agar default=1 do to har object ki value 1 hogi. Agar har naye object ki alag value chahiye (jaise random), to default_factory mein function do. Har naya object banne par wo function chalta hai.
 
-
+  
     Email:EmailStr # email format khud check hoga
+    #FIELD VALIDATION
+    #AFTER MODE
+    @field_validator("Email")
+    @classmethod
+    def email_validation(cla,value):
+        if not str(value).endswith('.edu'):
+            raise ValueError ("email must ends with .edu")
+        return value
+
+    #BEFORE MODE
+    @field_validator("age", mode="before")
+    @classmethod
+    def email_validation(cls,value):
+        if not isinstance(value,int):
+            raise ValueError("Age must be an integer")
+        return value
+
+    
+    #DATA TRANSFORMATION
+    @field_validator("name")
+    @classmethod
+    def name_validation(cls,value):
+        return value.upper()
+
+    #MODEL VALIDATOR   it access the whole model and can validate multiple fields at once. It is used when we want to validate the relationship between multiple fields.
+    @model_validator()
+    @classmethod
+    def model_validation(cls,model):
+        if model.age<18:
+            raise ValueError("Age must be grater then 18")
+        if model.cgpa<2.0:
+            raise ValueError("CGPA must be grater then 2.0")
+        return model    
+    
     
 student_dict={
     "name":"ali", 
@@ -42,7 +76,7 @@ student_dict={
     "contact":{"father":"vffh"},
     "interest":['coding','sports'],
     "gender":"Male",
-    "Email":"ali@example.com"
+    "Email":"ali@example.edu"
     }
 
 student=Student(**student_dict)
